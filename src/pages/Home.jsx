@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import HeroCarousel from '../components/HeroCarousel';
 import MovieCard from '../components/MovieCard';
@@ -29,7 +30,7 @@ const Home = () => {
                 <section style={{ margin: '3rem 0' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                         <h2 className="section-title" style={{ marginBottom: 0 }}>Recommended Movies</h2>
-                        <a href="/movies" style={{ color: '#ff6b6b', fontWeight: 600 }}>See All ›</a>
+                        <Link to="/movies" style={{ color: '#ff6b6b', fontWeight: 600, textDecoration: 'none' }}>See All ›</Link>
                     </div>
 
                     {loading ? (
@@ -57,7 +58,7 @@ const Home = () => {
                         <section key={genre} style={{ margin: '3rem 0' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                                 <h2 className="section-title" style={{ marginBottom: 0 }}>{genre} Movies</h2>
-                                <a href={`/movies?genre=${genre}`} style={{ color: '#ff6b6b', fontWeight: 600 }}>See All ›</a>
+                                <Link to={`/movies?genre=${genre}`} style={{ color: '#ff6b6b', fontWeight: 600, textDecoration: 'none' }}>See All ›</Link>
                             </div>
                             <MovieRow movies={genreMovies.slice(0, 10)} id={`genre-${genre}`} />
                         </section>
@@ -73,7 +74,7 @@ const Home = () => {
                         <section key={lang} style={{ margin: '3rem 0' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                                 <h2 className="section-title" style={{ marginBottom: 0 }}>{lang} Movies</h2>
-                                <a href={`/movies?lang=${lang}`} style={{ color: '#ff6b6b', fontWeight: 600 }}>See All ›</a>
+                                <Link to={`/movies?lang=${lang}`} style={{ color: '#ff6b6b', fontWeight: 600, textDecoration: 'none' }}>See All ›</Link>
                             </div>
                             <MovieRow movies={langMovies} id={`lang-${lang}`} />
                         </section>

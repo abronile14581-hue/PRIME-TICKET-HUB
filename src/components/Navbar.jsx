@@ -5,12 +5,23 @@ import logo from '../assets/logo-pt.svg';
 import authService from '../services/authService';
 import AuthModal from './AuthModal';
 
+import moviesData from '../data/movies.json';
+import { searchMovies } from '../services/tmdbService';
+
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [user, setUser] = useState(authService.getCurrentUser());
+
+  // Search States
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearchLoading, setIsSearchLoading] = useState(false);
+  const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+
   const dropdownRef = useRef(null);
+  const searchRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -22,10 +33,13 @@ const Navbar = () => {
     // Custom event for same-tab updates
     window.addEventListener('auth-change', handleStorageChange);
 
-    // Close dropdown when clicking outside
+    // Close dropdowns when clicking outside
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsProfileDropdownOpen(false);
+      }
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        setShowSearchDropdown(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -36,6 +50,33 @@ const Navbar = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  // Search Handler
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(async () => {
+      if (searchQuery.length >= 2) {
+        setIsSearchLoading(true);
+
+        // 1. Local Search
+        const localResults = moviesData.filter(movie =>
+          movie.title.toLowerCase().includes(searchQuery.toLowerCase())
+        ).map(m => ({ ...m, isLocal: true }));
+
+        // 2. TMDB Search
+        const tmdbResults = await searchMovies(searchQuery);
+
+        // Combine results (Local first)
+        setSearchResults([...localResults, ...tmdbResults]);
+        setIsSearchLoading(false);
+        setShowSearchDropdown(true);
+      } else {
+        setSearchResults([]);
+        setShowSearchDropdown(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery]);
 
   const handleLogout = () => {
     authService.logout();
@@ -57,6 +98,34 @@ const Navbar = () => {
     const names = name.trim().split(' ');
     if (names.length === 1) return names[0].charAt(0).toUpperCase();
     return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
+  };
+
+  const handleMovieClick = (movie) => {
+    setShowSearchDropdown(false);
+    setSearchQuery('');
+    if (movie.isLocal) {
+      navigate(`/movie/${movie.id}`);
+    } else {
+      // For TMDB movies, we might need a way to handle them if they aren't in our main data
+      // For now, let's assume we navigate to a generic movie page or handle it via ID
+      // Since we don't have a route for raw TMDB IDs, we might need to add one or just show local
+      // But user asked to show them. Let's navigate to movie details and handle fetching there if needed.
+      // Currently MovieDetails expects ID to be in moviesData or cache.
+      // We'll rely on the cache mechanism in MovieDetails.
+      navigate(`/movie/${movie.id}`);
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      setShowSearchDropdown(false);
+      if (searchResults.length > 0) {
+        handleMovieClick(searchResults[0]);
+      } else {
+        // Navigate to movies page with search query
+        navigate(`/movies?search=${encodeURIComponent(searchQuery)}`);
+      }
+    }
   };
 
   return (
@@ -91,7 +160,8 @@ const Navbar = () => {
         {/* Right Section: Search + Auth/Profile */}
         <div className="nav-actions" style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
           {/* Search Bar */}
-          <div className="search-bar" style={{
+          <div className="search-bar" ref={searchRef} style={{
+            position: 'relative',
             display: 'flex',
             alignItems: 'center',
             background: 'white',
@@ -103,6 +173,9 @@ const Navbar = () => {
             <input
               type="text"
               placeholder="Search movies..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
               style={{
                 border: 'none',
                 background: 'transparent',
@@ -113,6 +186,59 @@ const Navbar = () => {
                 fontSize: '0.9rem'
               }}
             />
+
+            {/* Search Dropdown */}
+            {showSearchDropdown && (
+              <div style={{
+                position: 'absolute',
+                top: '120%',
+                left: 0,
+                width: '100%',
+                background: 'white',
+                borderRadius: '12px',
+                boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
+                overflow: 'hidden',
+                zIndex: 1002
+              }}>
+                {isSearchLoading ? (
+                  <div style={{ padding: '1rem', textAlign: 'center', color: '#666', fontSize: '0.9rem' }}>Loading...</div>
+                ) : searchResults.length > 0 ? (
+                  <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                    {searchResults.map(movie => (
+                      <div
+                        key={movie.id}
+                        onClick={() => handleMovieClick(movie)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '1rem',
+                          padding: '0.8rem',
+                          cursor: 'pointer',
+                          borderBottom: '1px solid #eee',
+                          transition: 'background 0.1s'
+                        }}
+                        onMouseOver={e => e.currentTarget.style.background = '#f5f5f5'}
+                        onMouseOut={e => e.currentTarget.style.background = 'white'}
+                      >
+                        <img
+                          src={movie.poster}
+                          alt={movie.title}
+                          style={{ width: '40px', height: '60px', objectFit: 'cover', borderRadius: '4px' }}
+                        />
+                        <div>
+                          <p style={{ margin: 0, fontWeight: 600, color: '#333', fontSize: '0.9rem' }}>{movie.title}</p>
+                          <p style={{ margin: 0, color: '#888', fontSize: '0.8rem' }}>
+                            {movie.isLocal ? movie.language : movie.year}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ padding: '1rem', textAlign: 'center', color: '#666', fontSize: '0.9rem' }}>No results found</div>
+                )}
+              </div>
+            )}
           </div>
 
           {user ? (

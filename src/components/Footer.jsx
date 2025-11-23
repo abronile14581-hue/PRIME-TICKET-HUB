@@ -1,5 +1,6 @@
 import React from 'react';
 import { Ticket, Mail, Phone, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
     const currentYear = new Date().getFullYear();
@@ -17,10 +18,10 @@ const Footer = () => {
                     <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
                             <Ticket color="#ff6b6b" size={28} />
-                            <span style={{ fontSize: '1.5rem', fontWeight: 'bold', background: 'linear-gradient(45deg, #ff6b6b, #ff8e53)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>GoldenSeat</span>
+                            <span style={{ fontSize: '1.5rem', fontWeight: 'bold', background: 'linear-gradient(45deg, #ff6b6b, #ff8e53)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Prime Ticket Hub</span>
                         </div>
                         <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '1rem', lineHeight: 1.6 }}>
-                            Your ultimate destination for movie ticket bookings. Experience cinema like never before with GoldenSeat.
+                            Your ultimate destination for movie ticket bookings. Experience cinema like never before with Prime Ticket Hub.
                         </p>
                     </div>
 
@@ -28,10 +29,10 @@ const Footer = () => {
                     <div>
                         <h4 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem', color: '#ff6b6b' }}>Quick Links</h4>
                         <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-                            <li><a href="/" style={{ color: 'rgba(255,255,255,0.8)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#ff6b6b'} onMouseLeave={(e) => e.target.style.color = 'rgba(255,255,255,0.8)'}>Home</a></li>
-                            <li><a href="/movies" style={{ color: 'rgba(255,255,255,0.8)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#ff6b6b'} onMouseLeave={(e) => e.target.style.color = 'rgba(255,255,255,0.8)'}>Browse Movies</a></li>
-                            <li><a href="/bookings" style={{ color: 'rgba(255,255,255,0.8)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#ff6b6b'} onMouseLeave={(e) => e.target.style.color = 'rgba(255,255,255,0.8)'}>My Bookings</a></li>
-                            <li><a href="/support" style={{ color: 'rgba(255,255,255,0.8)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#ff6b6b'} onMouseLeave={(e) => e.target.style.color = 'rgba(255,255,255,0.8)'}>Support</a></li>
+                            <li><Link to="/" style={{ color: 'rgba(255,255,255,0.8)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#ff6b6b'} onMouseLeave={(e) => e.target.style.color = 'rgba(255,255,255,0.8)'}>Home</Link></li>
+                            <li><Link to="/movies" style={{ color: 'rgba(255,255,255,0.8)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#ff6b6b'} onMouseLeave={(e) => e.target.style.color = 'rgba(255,255,255,0.8)'}>Browse Movies</Link></li>
+                            <li><Link to="/bookings" style={{ color: 'rgba(255,255,255,0.8)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#ff6b6b'} onMouseLeave={(e) => e.target.style.color = 'rgba(255,255,255,0.8)'}>My Bookings</Link></li>
+                            <li><Link to="/support" style={{ color: 'rgba(255,255,255,0.8)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#ff6b6b'} onMouseLeave={(e) => e.target.style.color = 'rgba(255,255,255,0.8)'}>Support</Link></li>
                         </ul>
                     </div>
 
@@ -41,11 +42,11 @@ const Footer = () => {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', color: 'rgba(255,255,255,0.8)' }}>
                                 <Phone size={18} color="#ff6b6b" />
-                                <span>+1-800-GOLDSEAT</span>
+                                <span>+1-800-PRIMETIX</span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', color: 'rgba(255,255,255,0.8)' }}>
                                 <Mail size={18} color="#ff6b6b" />
-                                <span>support@goldenseat.com</span>
+                                <span>support@primetickethub.com</span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', color: 'rgba(255,255,255,0.8)' }}>
                                 <MapPin size={18} color="#ff6b6b" />
@@ -60,7 +61,7 @@ const Footer = () => {
                     {/* Footer Bottom */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                         <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem' }}>
-                            © {currentYear} GoldenSeat. All rights reserved.
+                            © {currentYear} Prime Ticket Hub. All rights reserved.
                         </p>
                         <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
                             <a href="#" style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#ff6b6b'} onMouseLeave={(e) => e.target.style.color = 'rgba(255,255,255,0.6)'}>Privacy Policy</a>

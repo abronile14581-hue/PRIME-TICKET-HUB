@@ -286,3 +286,64 @@ export function groupMoviesByGenre(movies) {
 
     return grouped;
 }
+
+/**
+ * Search movies from TMDB
+ */
+export async function searchMovies(query) {
+    try {
+        if (!query) return [];
+
+        const url = `${TMDB_BASE_URL}/search/movie?api_key=${TMDB_API_KEY}&language=en-US&query=${encodeURIComponent(query)}&page=1&include_adult=false`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        // Convert first 5 results
+        const results = data.results.slice(0, 5);
+        const convertedResults = [];
+
+        for (const movie of results) {
+            // Basic conversion without full details for speed in dropdown
+            const converted = {
+                id: 10000 + movie.id, // Offset ID to avoid conflict
+                title: movie.title || movie.original_title,
+                poster: movie.poster_path
+                    ? `${TMDB_IMAGE_BASE}${movie.poster_path}`
+                    : `https://placehold.co/100x150?text=${encodeURIComponent(movie.title)}`,
+                rating: movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A',
+                year: movie.release_date ? movie.release_date.split('-')[0] : '',
+                isTMDB: true,
+                tmdbId: movie.id
+            };
+            convertedResults.push(converted);
+        }
+
+        return convertedResults;
+    } catch (error) {
+        console.error('Error searching movies:', error);
+        return [];
+    }
+}
+
+/**
+ * Fetch single movie by ID (handling the 10000 offset)
+ */
+export async function fetchMovieById(id) {
+    try {
+        const numericId = parseInt(id);
+        // Check if it's a TMDB ID (we added 10000 offset in search)
+        if (numericId < 10000) return null;
+
+        const tmdbId = numericId - 10000;
+        const url = `${TMDB_BASE_URL}/movie/${tmdbId}?api_key=${TMDB_API_KEY}&language=en-US`;
+
+        const response = await fetch(url);
+        if (!response.ok) return null;
+
+        const data = await response.json();
+        return await convertTMDBMovie(data, numericId);
+    } catch (error) {
+        console.error('Error fetching movie by ID:', error);
+        return null;
+    }
+}

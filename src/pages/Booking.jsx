@@ -5,7 +5,8 @@ import BackButton from '../components/BackButton';
 import AuthModal from '../components/AuthModal';
 import authService from '../services/authService';
 import moviesData from '../data/movies.json';
-import theatersData from '../data/theaters.json';
+import theatersByLocation from '../data/theaters-by-location.json';
+import { fetchMovieById } from '../services/tmdbService';
 
 const Booking = () => {
     const { movieId, theaterId, showtime } = useParams();
@@ -13,6 +14,7 @@ const Booking = () => {
     const [allTMDBMovies, setAllTMDBMovies] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+    const [fetchedMovie, setFetchedMovie] = useState(null);
 
     // Get all TMDB movies from localStorage cache
     useEffect(() => {
@@ -33,14 +35,82 @@ const Booking = () => {
     const allMovies = [...moviesData, ...allTMDBMovies];
 
     // Find movie from combined list
-    const movie = allMovies.find(m => m.id === parseInt(movieId));
-    const theater = theatersData.find(t => t.id === parseInt(theaterId));
+    let movie = allMovies.find(m => m.id === parseInt(movieId));
+
+    // If not found, check fetchedMovie
+    if (!movie && fetchedMovie && fetchedMovie.id === parseInt(movieId)) {
+        movie = fetchedMovie;
+    }
+
+    // Fetch from API if not found
+    useEffect(() => {
+        const fetchMovie = async () => {
+            if (!movie && !loading) {
+                const found = await fetchMovieById(movieId);
+                if (found) {
+                    setFetchedMovie(found);
+                }
+            }
+        };
+        fetchMovie();
+    }, [movieId, movie, loading]);
+
+    // Find theater from nested location data
+    let theater = null;
+    const targetTheaterId = parseInt(theaterId);
+
+    // Iterate through states and cities to find the theater
+    Object.values(theatersByLocation).forEach(cities => {
+        Object.values(cities).forEach(theaterList => {
+            const found = theaterList.find(t => t.id === targetTheaterId);
+            if (found) theater = found;
+        });
+    });
+
+    // Fallback if theater not found (to prevent blocking)
+    if (!theater) {
+        theater = {
+            id: targetTheaterId,
+            name: "Selected Theater",
+            location: "Unknown Location",
+            showtimes: [decodeURIComponent(showtime)]
+        };
+    }
+
+    // Wait for movie fetch if it's loading
+    if (!movie && !fetchedMovie && loading) {
+        return (
+            <div>
+                <Navbar />
+                <BackButton />
+                <div style={{ padding: '4rem 2rem', textAlign: 'center', color: '#b0b0b0' }}>
+                    <p>Loading booking details...</p>
+                </div>
+            </div>
+        );
+    }
+
+    // If movie still not found after trying to fetch, use fallback
+    if (!movie && !fetchedMovie && !loading) {
+        movie = {
+            id: parseInt(movieId),
+            title: "Unknown Movie",
+            poster: "https://placehold.co/300x450?text=Movie+Not+Found",
+            backgroundImage: "https://placehold.co/1920x1080?text=Movie+Not+Found",
+            rating: "N/A",
+            duration: "N/A",
+            language: "N/A",
+            genre: ["N/A"],
+            price: 250
+        };
+    } else if (!movie && fetchedMovie) {
+        movie = fetchedMovie;
+    }
 
     const rows = 10;
     const cols = 12;
-    const price = 250;
+    const price = movie.price || 250;
 
-    // Mock booked seats
     const bookedSeats = ['A5', 'A6', 'C4', 'C5', 'F8', 'F9'];
 
     const [selectedSeats, setSelectedSeats] = useState([]);
@@ -89,30 +159,6 @@ const Booking = () => {
             }
         });
     };
-
-    if (loading && !movie) {
-        return (
-            <div>
-                <Navbar />
-                <BackButton />
-                <div style={{ padding: '4rem 2rem', textAlign: 'center', color: '#b0b0b0' }}>
-                    <p>Loading booking details...</p>
-                </div>
-            </div>
-        );
-    }
-
-    if (!movie || !theater) {
-        return (
-            <div>
-                <Navbar />
-                <BackButton />
-                <div style={{ padding: '4rem 2rem', textAlign: 'center' }}>
-                    <p style={{ fontSize: '1.2rem', color: '#ff6b6b' }}>Movie or theater not found</p>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div>

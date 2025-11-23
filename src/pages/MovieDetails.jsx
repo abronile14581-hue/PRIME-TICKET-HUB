@@ -5,16 +5,18 @@ import Navbar from '../components/Navbar';
 import BackButton from '../components/BackButton';
 import moviesData from '../data/movies.json';
 import theatersByLocation from '../data/theaters-by-location.json';
+import { fetchMovieById } from '../services/tmdbService';
 
 const MovieDetails = () => {
     const { id } = useParams();
-    const [heroImageError, setHeroImageError] = React.useState(false);
+    const [heroImageError, setHeroImageError] = useState(false);
     const [allTMDBMovies, setAllTMDBMovies] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fetchedMovie, setFetchedMovie] = useState(null);
 
     // Location selection states
-    const [selectedState, setSelectedState] = useState('');
-    const [selectedCity, setSelectedCity] = useState('');
+    const [selectedState, setSelectedState] = useState(() => localStorage.getItem('userState') || '');
+    const [selectedCity, setSelectedCity] = useState(() => localStorage.getItem('userCity') || '');
     const [availableStates, setAvailableStates] = useState([]);
     const [availableCities, setAvailableCities] = useState([]);
     const [filteredTheaters, setFilteredTheaters] = useState([]);
@@ -38,8 +40,10 @@ const MovieDetails = () => {
     useEffect(() => {
         const states = Object.keys(theatersByLocation);
         setAvailableStates(states);
-        if (states.length > 0) {
-            setSelectedState(states[0]); // Default to first state
+
+        // If no state saved or saved state invalid, default to first
+        if (states.length > 0 && (!selectedState || !states.includes(selectedState))) {
+            setSelectedState(states[0]);
         }
     }, []);
 
@@ -48,11 +52,23 @@ const MovieDetails = () => {
         if (selectedState && theatersByLocation[selectedState]) {
             const cities = Object.keys(theatersByLocation[selectedState]);
             setAvailableCities(cities);
-            if (cities.length > 0) {
-                setSelectedCity(cities[0]); // Default to first city
+
+            // Save state to local storage
+            localStorage.setItem('userState', selectedState);
+
+            // If no city saved or saved city invalid for this state, default to first
+            if (cities.length > 0 && (!selectedCity || !cities.includes(selectedCity))) {
+                setSelectedCity(cities[0]);
             }
         }
     }, [selectedState]);
+
+    // Save city to local storage when it changes
+    useEffect(() => {
+        if (selectedCity) {
+            localStorage.setItem('userCity', selectedCity);
+        }
+    }, [selectedCity]);
 
     // Update filtered theaters when city changes
     useEffect(() => {
@@ -67,7 +83,25 @@ const MovieDetails = () => {
     const allMovies = [...moviesData, ...allTMDBMovies];
 
     // Find movie from combined list
-    const movie = allMovies.find(m => m.id === parseInt(id));
+    let movie = allMovies.find(m => m.id === parseInt(id));
+
+    // If not found in local/cache, check fetchedMovie or fetch it
+    if (!movie && fetchedMovie && fetchedMovie.id === parseInt(id)) {
+        movie = fetchedMovie;
+    }
+
+    // Fetch from API if not found
+    useEffect(() => {
+        const fetchMovie = async () => {
+            if (!movie && !loading) {
+                const found = await fetchMovieById(id);
+                if (found) {
+                    setFetchedMovie(found);
+                }
+            }
+        };
+        fetchMovie();
+    }, [id, movie, loading]);
 
     if (loading && !movie) {
         return (
@@ -81,7 +115,7 @@ const MovieDetails = () => {
         );
     }
 
-    if (!movie) {
+    if (!movie && !fetchedMovie) {
         return (
             <div>
                 <Navbar />

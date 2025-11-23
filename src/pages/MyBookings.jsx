@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import BackButton from '../components/BackButton';
 import { Ticket, Calendar, Clock, MapPin, QrCode } from 'lucide-react';
@@ -181,7 +181,7 @@ const MyBookings = () => {
                             <Ticket size={48} style={{ marginBottom: '1rem', opacity: 0.5 }} />
                             <p style={{ fontSize: '1.2rem' }}>No {activeTab} bookings found.</p>
                             {activeTab === 'upcoming' && (
-                                <a href="/movies" style={{ color: '#ff6b6b', fontWeight: 600, marginTop: '1rem', display: 'inline-block' }}>Book a Movie Now</a>
+                                <Link to="/movies" style={{ color: '#ff6b6b', fontWeight: 600, marginTop: '1rem', display: 'inline-block', textDecoration: 'none' }}>Book a Movie Now</Link>
                             )}
                         </div>
                     )}
