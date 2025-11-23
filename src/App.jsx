@@ -14,7 +14,7 @@ import UserProfile from './pages/UserProfile';
 
 function App() {
   return (
-    <Router>
+    <Router basename="/PRIME-TICKET-HUB">
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/movies" element={<Movies />} />
